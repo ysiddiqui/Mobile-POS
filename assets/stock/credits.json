@@ -1,0 +1,122 @@
+[
+  {
+    "id": "espresso",
+    "query": "espresso coffee cup",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/espresso.jpg",
+    "alt": "A top-down view of espresso coffee with rich foam in a white cup on a saucer.",
+    "author": "Ersan Yılmaz",
+    "authorUrl": "https://www.pexels.com/@ersanyilmaz",
+    "sourceUrl": "https://www.pexels.com/photo/cup-of-espresso-24783440/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "latte",
+    "query": "latte coffee cup",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/latte.jpg",
+    "alt": "A cup of latte with heart art surrounded by coffee beans next to a book.",
+    "author": "Edward Rye Espiritu",
+    "authorUrl": "https://www.pexels.com/@edward-rye-espiritu-2163072362",
+    "sourceUrl": "https://www.pexels.com/photo/heart-latte-art-on-coffee-with-book-scene-38674981/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "cappuccino",
+    "query": "cappuccino coffee foam",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/cappuccino.jpg",
+    "alt": "Warm cappuccino with rich foam served on a saucer, surrounded by morning reading material.",
+    "author": "Sena",
+    "authorUrl": "https://www.pexels.com/@sena-124841843",
+    "sourceUrl": "https://www.pexels.com/photo/white-ceramic-mug-on-white-ceramic-saucer-10355644/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "coldbrew",
+    "query": "iced coffee glass",
+    "status": "ok",
+    "provider": "pixabay",
+    "path": "assets/stock/coldbrew.jpg",
+    "alt": "iced coffee, coffee, ice cream, cream, glasses, outdoors, waffle, heart, enjoy, vanilla icecream, drink, enjoyment, cold, summer, cold drink, coffee enjoyment, nature, espresso, break, vacations, vacation, invite, lactose free, sugar, bio, spelt coffee, grain coffee, coffee break, caffeine",
+    "author": "silviarita",
+    "authorUrl": "https://pixabay.com/users/silviarita-3142410/",
+    "sourceUrl": "https://pixabay.com/photos/iced-coffee-coffee-ice-cream-cream-2305203/",
+    "license": "Pixabay Content License (https://pixabay.com/service/license-summary/)"
+  },
+  {
+    "id": "croissant",
+    "query": "butter croissant pastry",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/croissant.jpg",
+    "alt": "Close-up of buttery croissants on a plate, perfect for breakfast.",
+    "author": "Felicity Tai",
+    "authorUrl": "https://www.pexels.com/@felicity-tai",
+    "sourceUrl": "https://www.pexels.com/photo/croissants-on-plate-7966014/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "muffin",
+    "query": "blueberry muffin",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/muffin.jpg",
+    "alt": "Fresh blueberry muffins cooling on a rack, shot from above for a crisp, appetizing look.",
+    "author": "eat kubba",
+    "authorUrl": "https://www.pexels.com/@eat-kubba-15863701",
+    "sourceUrl": "https://www.pexels.com/photo/close-up-of-blueberry-muffins-7935281/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "sandwich",
+    "query": "turkey sandwich",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/sandwich.jpg",
+    "alt": "Mouth-watering sandwich with pickles and fries, served with Coca Cola in Sarıyer, Turkey.",
+    "author": "Lovefood Art",
+    "authorUrl": "https://www.pexels.com/@lovefoodart",
+    "sourceUrl": "https://www.pexels.com/photo/closeup-photography-of-bun-with-slices-of-sausage-with-bacon-and-melted-cheese-1437569/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "orangejuice",
+    "query": "orange juice glass",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/orangejuice.jpg",
+    "alt": "Refreshing orange juice being poured from a glass pitcher into a jar, set against a turquoise background.",
+    "author": "DS stories",
+    "authorUrl": "https://www.pexels.com/@ds-stories",
+    "sourceUrl": "https://www.pexels.com/photo/a-hand-pouring-orange-juice-on-clear-glass-9228135/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "water",
+    "query": "bottled water",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/water.jpg",
+    "alt": "A young man drinks bottled water outside, staying hydrated and refreshed.",
+    "author": "Maurício Mascaro",
+    "authorUrl": "https://www.pexels.com/@maumascaro",
+    "sourceUrl": "https://www.pexels.com/photo/man-wearing-black-shirt-drinking-water-907865/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+    "id": "icedtea",
+    "query": "iced tea glass",
+    "status": "ok",
+    "provider": "pexels",
+    "path": "assets/stock/icedtea.jpg",
+    "alt": "Iced tea in a glass mug on a table with a visible restaurant menu in the background.",
+    "author": "Aman  Bakshi",
+    "authorUrl": "https://www.pexels.com/@aman-bakshi-1029470012",
+    "sourceUrl": "https://www.pexels.com/photo/refreshing-iced-tea-on-table-with-menu-41417478/",
+    "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+]
