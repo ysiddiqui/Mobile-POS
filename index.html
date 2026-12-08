@@ -7,8 +7,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Till — Point of Sale</title>
+  <meta name="description" content="Mobile point-of-sale prototype: cashier, admin and account views." />
+  <meta name="theme-color" content="#0e7c5a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Till" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -184,10 +193,19 @@
     @media (max-height: 771px) { .phone-frame { zoom: 0.74; } }
     @media (max-height: 702px) { .phone-frame { zoom: 0.66; } }
     @media (max-width: 480px) {
-      body { padding: 0; display: block; }
-      .phone-frame { width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; zoom: 1; }
-      .phone-frame::before, .phone-frame::after, .hardware-button { display: none; }
-      .phone-screen { width: 100%; height: 100%; border-radius: 0; }
+      :root {
+        --phone-safe-top: max(env(safe-area-inset-top, 0px), 12px);
+        --phone-safe-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+      }
+      body { padding: 0; display: block; overflow: hidden; background: var(--phone-screen-bg); }
+      .phone-frame {
+        width: 100vw; height: 100vh; height: 100dvh;
+        padding: 0; border-radius: 0; background: var(--phone-screen-bg);
+        box-shadow: none; zoom: 1;
+      }
+      .phone-frame::before, .phone-frame::after,
+      .hardware-button, .camera-dot, .status-bar, .gesture-indicator { display: none; }
+      .phone-screen { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
     }
   </style>
   <style>
@@ -326,6 +344,7 @@
       width: 46px; height: 46px; border-radius: 13px; flex: none;
       display: grid; place-items: center;
       background: var(--surface-2); color: var(--ink);
+      font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .02em;
     }
     .rolecard--primary .rolecard-icon { background: var(--accent-soft); color: var(--accent-strong); }
     .rolecard-icon .od-icon { --od-icon-size: 24px; }
@@ -854,6 +873,57 @@
     }
     @keyframes toastin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+    /* ===== Users / held orders / camera ===== */
+    .staff-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .staff-you { color: var(--ink-3); font-weight: 500; font-size: 12px; }
+    .btn-danger {
+      width: 100%; min-height: 46px; border-radius: 12px; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--danger); font-weight: 700; font-size: 14px;
+    }
+    .held-prompt {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      margin: 0 0 12px; padding: 11px 14px; text-align: left;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+      font-size: 13px; font-weight: 600; color: var(--ink);
+    }
+    .held-prompt b { font-family: var(--font-display); }
+    .held-prompt-go { margin-left: auto; color: var(--accent); font-weight: 700; }
+    .held-section { margin-top: 22px; }
+    .held-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    }
+    .held-row + .held-row { margin-top: 10px; }
+    .held-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .held-num { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+    .held-sub { font-size: 12px; color: var(--ink-3); }
+    .held-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    .held-actions .btn-secondary.sm { min-height: 36px; padding: 0 12px; }
+    .cart-actions { display: flex; align-items: stretch; gap: 10px; }
+    .cart-actions .chargebtn { flex: 1; width: auto; }
+    .holdbtn {
+      flex: none; height: 54px; padding: 0 20px; border-radius: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+      font-weight: 700; font-size: 14px;
+    }
+    .scan-reader { position: absolute; inset: 0; z-index: 0; background: #0c0e12; }
+    .scan-reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+    .scan-reader #qr-shaded-region { display: none !important; }
+    .scan-cam { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; }
+    .scan-cam-status { flex: 1; min-width: 0; font-size: 12px; color: rgba(244,245,247,.62); line-height: 1.35; }
+    .scan-cam .btn-secondary.light { flex: none; min-height: 42px; }
+    .rolecard.is-inactive { opacity: .5; }
+    .staff-card.is-off { opacity: .55; }
+    .checkrow {
+      display: flex; align-items: center; gap: 10px;
+      margin: 4px 0 16px; font-size: 14px; font-weight: 600; color: var(--ink-2);
+    }
+    .checkrow input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .account-note { font-size: 13px; line-height: 1.45; color: var(--ink-3); margin: -4px 0 16px; }
+
     @media (hover: hover) {
       .ptile:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
       .rolecard:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
@@ -895,48 +965,11 @@
                 <div class="brand-sub">Point of Sale</div>
               </div>
             </div>
-            <p class="gate-eyebrow">Demo Café · register</p>
-            <h1 class="gate-title" id="gateTitle">How are you working today?</h1>
-            <p class="gate-sub">Pick a role to open your view. You can switch at any time from the top of the screen.</p>
+            <p class="gate-eyebrow">Demo Café · sign in</p>
+            <h1 class="gate-title" id="gateTitle">Sign in</h1>
+            <p class="gate-sub">Choose your account. Your role is set for this session; admins manage people and roles.</p>
 
-            <button class="rolecard rolecard--primary" type="button" data-role-pick="cashier">
-              <span class="rolecard-icon" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h16V20H4z"/><path d="M4 9.5 6 5h12l2 4.5"/><path d="M9 14h6"/></svg>
-              </span>
-              <span class="rolecard-copy">
-                <span class="rolecard-title">Cashier / Checkout</span>
-                <span class="rolecard-desc">Scan items, build a cart and take payment.</span>
-              </span>
-              <span class="rolecard-go" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-              </span>
-            </button>
-
-            <button class="rolecard" type="button" data-role-pick="admin">
-              <span class="rolecard-icon" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-              </span>
-              <span class="rolecard-copy">
-                <span class="rolecard-title">Admin</span>
-                <span class="rolecard-desc">Products, stock, staff and store overview.</span>
-              </span>
-              <span class="rolecard-go" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-              </span>
-            </button>
-
-            <button class="rolecard" type="button" data-role-pick="account">
-              <span class="rolecard-icon" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg>
-              </span>
-              <span class="rolecard-copy">
-                <span class="rolecard-title">Account</span>
-                <span class="rolecard-desc">Revenue, transactions and reconciliation.</span>
-              </span>
-              <span class="rolecard-go" aria-hidden="true">
-                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-              </span>
-            </button>
+            <div id="roleList"></div>
 
             <p class="gate-foot">Demo data only · no real payments are taken</p>
           </section>
@@ -968,6 +1001,10 @@
                     <span class="scanhero-go" aria-hidden="true">
                       <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
                     </span>
+                  </button>
+                  <button class="held-prompt" id="heldPrompt" type="button" data-action="go-cart" hidden>
+                    <span>You have <b id="heldPromptCount">0</b> <span id="heldPromptLabel">held orders</span></span>
+                    <span class="held-prompt-go">View</span>
                   </button>
                   <div class="searchrow">
                     <div class="searchfield">
@@ -1034,8 +1071,19 @@
                       <div class="sumrow total"><span>Total</span><span id="sumTotal">$0.00</span></div>
                     </div>
                     <div class="chargebar">
-                      <button class="chargebtn" id="chargeBtn" type="button" data-action="charge" disabled>Charge</button>
+                      <div class="cart-actions">
+                        <button class="holdbtn" type="button" data-action="hold-order">
+                          <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+                          Hold
+                        </button>
+                        <button class="chargebtn" id="chargeBtn" type="button" data-action="charge" disabled>Charge</button>
+                      </div>
                     </div>
+                  </div>
+
+                  <div class="held-section" id="heldSection" hidden>
+                    <div class="sec-head"><h2 class="sec-title">Held orders</h2><span class="sec-sub" id="heldCount">0 orders</span></div>
+                    <div id="heldList"></div>
                   </div>
                 </div>
 
@@ -1085,24 +1133,10 @@
 
                 <!-- Staff -->
                 <div class="screen" data-view="staff" hidden>
-                  <div class="sec-head"><h2 class="sec-title">Staff</h2><span class="sec-sub">3 members</span></div>
-                  <div class="staff-card">
-                    <span class="avatar" aria-hidden="true">MC</span>
-                    <span class="staff-info"><span class="staff-name">Maya Chen</span><span class="staff-role">Cashier · $62.50 today</span></span>
-                    <span class="pill on">On shift</span>
-                  </div>
-                  <div class="staff-card">
-                    <span class="avatar" aria-hidden="true">LO</span>
-                    <span class="staff-info"><span class="staff-name">Leo Okafor</span><span class="staff-role">Cashier · $32.25 today</span></span>
-                    <span class="pill on">On shift</span>
-                  </div>
-                  <div class="staff-card">
-                    <span class="avatar" aria-hidden="true">JR</span>
-                    <span class="staff-info"><span class="staff-name">Jordan Reyes</span><span class="staff-role">Admin · full access</span></span>
-                    <span class="pill off">Off</span>
-                  </div>
-                  <button class="btn-block" type="button" data-action="invite" style="margin-top:14px">Invite staff member</button>
-                  <p class="export-note">Roles control which views each person can open: Cashier, Admin, or Account.</p>
+                  <div class="sec-head"><h2 class="sec-title">Users</h2><span class="sec-sub" id="staffCount">0 users</span></div>
+                  <div id="staffList"></div>
+                  <button class="btn-primary" type="button" data-action="open-add-user" style="margin-top:14px">Add user</button>
+                  <p class="export-note">Create people and assign each a role. Roles control which views they can open: Cashier, Admin, or Account.</p>
                 </div>
               </section>
 
@@ -1187,11 +1221,12 @@
             <span class="scan-spacer" aria-hidden="true"></span>
           </div>
           <div class="scan-frame">
+            <div class="scan-reader" id="scanReader" hidden></div>
             <span class="corner tl" aria-hidden="true"></span>
             <span class="corner tr" aria-hidden="true"></span>
             <span class="corner bl" aria-hidden="true"></span>
             <span class="corner br" aria-hidden="true"></span>
-            <svg class="barcode" viewBox="0 0 160 64" aria-hidden="true">
+            <svg class="barcode" id="scanBarcodeArt" viewBox="0 0 160 64" aria-hidden="true">
               <g fill="#ffffff">
                 <rect x="8" y="6" width="3" height="52" /><rect x="14" y="6" width="1.5" height="52" /><rect x="18" y="6" width="4" height="52" />
                 <rect x="25" y="6" width="1.5" height="52" /><rect x="29" y="6" width="2.5" height="52" /><rect x="35" y="6" width="1.5" height="52" />
@@ -1205,6 +1240,10 @@
               </g>
             </svg>
             <span class="scan-line" aria-hidden="true"></span>
+          </div>
+          <div class="scan-cam">
+            <button class="btn-secondary light" id="camToggle" type="button" data-action="scan-camera">Start camera</button>
+            <span class="scan-cam-status" id="camStatus">Point the camera at a barcode</span>
           </div>
           <p class="scan-hint">No scanner? Type a barcode below — codes not in the catalogue can be added.</p>
           <div class="scan-form">
@@ -1228,7 +1267,7 @@
               <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
           </div>
-          <p class="scan-note">Demo mode · no camera or extra hardware</p>
+          <p class="scan-note">Demo store · live camera scanning on supported phones</p>
         </section>
 
         <section class="success" id="success" role="dialog" aria-modal="true" aria-labelledby="successTitle" hidden>
@@ -1324,6 +1363,13 @@
         { id: '1049', time: '13:04', total: 14.25, method: 'Card', items: 3, cashier: 'Maya' }
       ];
 
+      var SEED_USERS = [
+        { id: 'u_maya', name: 'Maya Chen', role: 'cashier', active: true },
+        { id: 'u_leo', name: 'Leo Okafor', role: 'cashier', active: true },
+        { id: 'u_jordan', name: 'Jordan Reyes', role: 'admin', active: true },
+        { id: 'u_priya', name: 'Priya Nair', role: 'account', active: true }
+      ];
+
       var ROLES = {
         cashier: {
           label: 'Cashier', name: 'Maya Chen', initials: 'MC',
@@ -1338,7 +1384,7 @@
           views: [
             { key: 'overview', label: 'Overview', icon: 'gauge' },
             { key: 'products', label: 'Products', icon: 'box' },
-            { key: 'staff', label: 'Staff', icon: 'users' }
+            { key: 'staff', label: 'Users', icon: 'users' }
           ]
         },
         account: {
@@ -1359,6 +1405,8 @@
         return {
           products: SEED_PRODUCTS.map(function (p) { return Object.assign({}, p); }),
           sales: SEED_SALES.map(function (s) { return Object.assign({}, s); }),
+          users: SEED_USERS.map(function (u) { return Object.assign({}, u); }),
+          held: [],
           cart: {}
         };
       }
@@ -1367,7 +1415,7 @@
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return null;
           var data = JSON.parse(raw);
-          if (data && data.v === 1 && Array.isArray(data.products) && Array.isArray(data.sales)) return data;
+          if (data && (data.v === 1 || data.v === 2) && Array.isArray(data.products) && Array.isArray(data.sales)) return data;
         } catch (e) {}
         return null;
       }
@@ -1375,19 +1423,30 @@
       var state = {
         role: null,
         view: null,
+        userId: null,
+        editId: null,
+        editUserId: null,
         filter: 'All',
         query: '',
         txFilter: 'All',
-        editId: null,
         payMethod: 'Card',
         products: saved ? saved.products : cloneSeed().products,
         sales: saved ? saved.sales : cloneSeed().sales,
+        users: saved && Array.isArray(saved.users) && saved.users.length ? saved.users : cloneSeed().users,
+        held: saved && Array.isArray(saved.held) ? saved.held : [],
         cart: saved && saved.cart ? saved.cart : {}
       };
 
       function persist() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, products: state.products, sales: state.sales, cart: state.cart }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            v: 2,
+            products: state.products,
+            sales: state.sales,
+            users: state.users,
+            held: state.held,
+            cart: state.cart
+          }));
         } catch (e) {}
       }
 
@@ -1519,29 +1578,83 @@
         var found = meta.views.find(function (v) { return v.key === key; });
         return found ? found.label : '';
       }
-      function setRole(role) {
-        if (!ROLES[role]) return;
-        state.role = role;
+      function findUser(id) { return state.users.find(function (u) { return u.id === id; }); }
+      function activeUser() { return state.userId ? findUser(state.userId) : null; }
+      function initialsOf(name) {
+        var parts = String(name || '').trim().split(/\s+/);
+        var a = parts[0] ? parts[0].charAt(0) : '';
+        var b = parts[1] ? parts[1].charAt(0) : (parts[0] ? parts[0].charAt(1) : '');
+        return (a + (b || '')).toUpperCase() || '?';
+      }
+      function firstName(name) { return String(name || '').trim().split(/\s+/)[0] || 'Staff'; }
+      function todayTotalFor(name) {
+        var f = firstName(name);
+        return state.sales.filter(function (s) { return firstName(s.cashier) === f; })
+          .reduce(function (n, s) { return n + s.total; }, 0);
+      }
+      function renderRoleList() {
+        var el = $('#roleList');
+        if (!el) return;
+        var order = { cashier: 0, admin: 1, account: 2 };
+        var users = state.users.slice().sort(function (a, b) {
+          return (order[a.role] || 9) - (order[b.role] || 9);
+        });
+        el.innerHTML = users.map(function (u, i) {
+          var meta = ROLES[u.role] || ROLES.cashier;
+          var desc = meta.label + ' · ' + meta.views.map(function (v) { return v.label; }).join(', ') + (u.active ? '' : ' · paused');
+          return '<button class="rolecard' + (i === 0 ? ' rolecard--primary' : '') + (u.active ? '' : ' is-inactive') + '" type="button" data-user-pick="' + u.id + '"' + (u.active ? '' : ' disabled') + '>' +
+            '<span class="rolecard-icon" aria-hidden="true">' + esc(initialsOf(u.name)) + '</span>' +
+            '<span class="rolecard-copy">' +
+              '<span class="rolecard-title">' + esc(u.name) + '</span>' +
+              '<span class="rolecard-desc">' + esc(desc) + '</span>' +
+            '</span>' +
+            '<span class="rolecard-go" aria-hidden="true">' + icon('arrow') + '</span>' +
+          '</button>';
+        }).join('');
+      }
+      function enterAs(user) {
+        if (!user || !ROLES[user.role]) return;
+        state.userId = user.id;
+        state.role = user.role;
         $('#rolegate').hidden = true;
         $('#workspace').hidden = false;
-        $$('.role-screens').forEach(function (rs) { rs.hidden = rs.dataset.role !== role; });
-        $('#roleAvatar').textContent = ROLES[role].initials;
-        $('#appbar-eyebrow').textContent = ROLES[role].label + ' · Demo Café';
+        $$('.role-screens').forEach(function (rs) { rs.hidden = rs.dataset.role !== user.role; });
+        $('#roleAvatar').textContent = initialsOf(user.name);
+        $('#appbar-eyebrow').textContent = ROLES[user.role].label + ' · Demo Café';
         renderAll();
-        setView(ROLES[role].views[0].key);
+        setView(ROLES[user.role].views[0].key);
+      }
+      function setRole(role) {
+        if (findUser(role)) { enterAs(findUser(role)); return; }
+        var u = state.users.find(function (x) { return x.role === role && x.active; }) ||
+                state.users.find(function (x) { return x.role === role; });
+        if (u) enterAs(u);
+      }
+      function openAccountSheet() {
+        var me = activeUser();
+        var meta = me ? (ROLES[me.role] || ROLES.cashier) : null;
+        showSheet(
+          '<h2 class="sheet-title" id="sheetTitle">Your account</h2>' +
+          '<p class="sheet-sub">Signed in as ' + esc(me ? me.name : '—') + (meta ? ' · ' + meta.label : '') + '.</p>' +
+          '<p class="account-note">Your role is fixed for this session. Sign out to sign in as someone else.</p>' +
+          '<button class="btn-primary" type="button" data-action="sign-out">Sign out</button>'
+        );
       }
       function signOut() {
         hideSheet();
+        stopCamera();
         state.role = null;
         state.view = null;
+        state.userId = null;
         $('#workspace').hidden = true;
         $('#rolegate').hidden = false;
         $('#tabbar').innerHTML = '';
         $$('.role-screens').forEach(function (rs) { rs.hidden = true; });
+        renderRoleList();
       }
       function setView(key) {
         if (!state.role) return;
-        if (key !== 'register') stopVoice();
+        if (key !== 'register') { stopVoice(); stopCamera(); }
         state.view = key;
         var panel = $('.role-screens[data-role="' + state.role + '"]');
         if (panel) {
@@ -1588,6 +1701,90 @@
         state.cart = {};
         persist();
         renderAll();
+      }
+
+      /* ===== Held orders ===== */
+      function nextHoldNum() {
+        return state.held.reduce(function (m, h) { return Math.max(m, h.num || 0); }, 0) + 1;
+      }
+      function holdOrder() {
+        var n = cartCount();
+        if (n === 0) { toast('Cart is empty'); return; }
+        var entries = cartEntries();
+        var first = entries[0] ? entries[0].product.name : 'Order';
+        var me = activeUser();
+        state.held.push({
+          id: 'h' + Date.now(),
+          num: nextHoldNum(),
+          at: nowTime(),
+          count: n,
+          total: cartTotal(),
+          label: first + (n > 1 ? ' +' + (n - 1) : ''),
+          cart: Object.assign({}, state.cart),
+          cashier: me ? firstName(me.name) : 'Staff'
+        });
+        state.cart = {};
+        persist();
+        renderAll();
+        if (state.role === 'cashier') setView('register');
+        toast('Order held');
+      }
+      function resumeHeld(id) {
+        var h = state.held.find(function (x) { return x.id === id; });
+        if (!h) return;
+        Object.keys(h.cart || {}).forEach(function (pid) {
+          var p = productById(pid);
+          if (!p) return;
+          var add = h.cart[pid];
+          var cur = state.cart[pid] || 0;
+          var next = Math.min(cur + add, Math.max(p.stock, 0));
+          if (next > 0) state.cart[pid] = next;
+        });
+        state.held = state.held.filter(function (x) { return x.id !== id; });
+        persist();
+        renderAll();
+        setView('cart');
+        toast('Resumed hold #' + h.num);
+      }
+      function discardHeld(id) {
+        var h = state.held.find(function (x) { return x.id === id; });
+        state.held = state.held.filter(function (x) { return x.id !== id; });
+        persist();
+        renderAll();
+        if (h) toast('Discarded hold #' + h.num);
+      }
+      function renderHeld() {
+        var prompt = $('#heldPrompt');
+        if (prompt) {
+          var n = state.held.length;
+          prompt.hidden = n === 0;
+          if (n > 0) {
+            var c = $('#heldPromptCount');
+            if (c) c.textContent = String(n);
+            var l = $('#heldPromptLabel');
+            if (l) l.textContent = n === 1 ? 'held order' : 'held orders';
+          }
+        }
+        var section = $('#heldSection');
+        if (!section) return;
+        var held = state.held.slice().sort(function (a, b) { return (b.num || 0) - (a.num || 0); });
+        section.hidden = held.length === 0;
+        var countEl = $('#heldCount');
+        if (countEl) countEl.textContent = held.length + ' order' + (held.length === 1 ? '' : 's');
+        var list = $('#heldList');
+        if (!list) return;
+        list.innerHTML = held.map(function (h) {
+          return '<div class="held-row">' +
+            '<div class="held-main">' +
+              '<span class="held-num">Hold #' + h.num + ' · ' + esc(h.label) + '</span>' +
+              '<span class="held-sub">' + h.count + ' item' + (h.count === 1 ? '' : 's') + ' · ' + money(h.total) + ' · ' + esc(h.at) + ' · ' + esc(h.cashier) + '</span>' +
+            '</div>' +
+            '<span class="held-actions">' +
+              '<button class="btn-secondary sm" type="button" data-action="resume-held" data-id="' + h.id + '">Resume</button>' +
+              '<button class="iconbtn" type="button" data-action="delete-held" data-id="' + h.id + '" aria-label="Discard hold #' + h.num + '">' + icon('close') + '</button>' +
+            '</span>' +
+          '</div>';
+        }).join('');
       }
 
       /* ===== Money views ===== */
@@ -1733,6 +1930,115 @@
         }).join('');
       }
 
+      /* ===== Users / staff ===== */
+      function renderStaff() {
+        var list = $('#staffList');
+        if (!list) return;
+        var countEl = $('#staffCount');
+        if (countEl) countEl.textContent = state.users.length + ' user' + (state.users.length === 1 ? '' : 's');
+        var order = { cashier: 0, admin: 1, account: 2 };
+        var users = state.users.slice().sort(function (a, b) {
+          return (order[a.role] || 9) - (order[b.role] || 9);
+        });
+        list.innerHTML = users.map(function (u) {
+          var sub = u.role === 'cashier'
+            ? 'Cashier · ' + money(todayTotalFor(u.name)) + ' today'
+            : (u.role === 'admin' ? 'Admin · full access' : 'Account · read only');
+          return '<div class="staff-card' + (u.active ? '' : ' is-off') + '">' +
+            '<span class="avatar" aria-hidden="true">' + esc(initialsOf(u.name)) + '</span>' +
+            '<span class="staff-info"><span class="staff-name">' + esc(u.name) + '</span><span class="staff-role">' + esc(sub) + (u.active ? '' : ' · paused') + '</span></span>' +
+            '<span class="staff-actions">' +
+              '<button class="iconbtn" type="button" data-action="edit-user" data-id="' + u.id + '" aria-label="Edit ' + esc(u.name) + '">' + icon('edit') + '</button>' +
+              '<button class="switchbtn" type="button" data-action="toggle-user" data-id="' + u.id + '" aria-pressed="' + (u.active ? 'true' : 'false') + '" aria-label="' + (u.active ? 'Pause ' : 'Activate ') + esc(u.name) + '"><span class="switch"></span></button>' +
+            '</span>' +
+          '</div>';
+        }).join('');
+      }
+      function openUserSheet(id) {
+        var editing = id ? findUser(id) : null;
+        state.editUserId = id || null;
+        var roles = ['cashier', 'admin', 'account'];
+        showSheet(
+          '<h2 class="sheet-title" id="sheetTitle">' + (editing ? 'Edit user' : 'Add user') + '</h2>' +
+          '<p class="sheet-sub">' + (editing ? 'Update their name, role or access.' : 'Create a person and assign a role.') + '</p>' +
+          '<div class="field"><label for="ufName">Name</label><input id="ufName" type="text" autocomplete="off" value="' + (editing ? esc(editing.name) : '') + '" placeholder="e.g. Sam Rivera" /><span class="field-error" id="ufErr" hidden></span></div>' +
+          '<div class="field"><label for="ufRole">Role</label><select id="ufRole">' +
+            roles.map(function (r) { return '<option value="' + r + '"' + (editing && editing.role === r ? ' selected' : '') + '>' + ROLES[r].label + '</option>'; }).join('') +
+          '</select></div>' +
+          '<label class="checkrow"><input id="ufActive" type="checkbox" ' + (editing ? (editing.active ? 'checked' : '') : 'checked') + ' /><span>Can sign in</span></label>' +
+          '<button class="btn-primary" type="button" data-action="save-user">' + (editing ? 'Save changes' : 'Add user') + '</button>' +
+          (editing && editing.id !== state.userId ? '<button class="btn-danger" type="button" data-action="delete-user">Remove user</button>' : '')
+        );
+      }
+      function saveUser() {
+        var name = ($('#ufName') ? $('#ufName').value : '').trim();
+        var role = $('#ufRole') ? $('#ufRole').value : 'cashier';
+        var active = $('#ufActive') ? $('#ufActive').checked : true;
+        var err = $('#ufErr');
+        if (err) err.hidden = true;
+        if (!name) {
+          if (err) { err.textContent = 'Enter a name.'; err.hidden = false; }
+          if ($('#ufName')) $('#ufName').focus();
+          return;
+        }
+        if (!ROLES[role]) role = 'cashier';
+        var editing = state.editUserId ? findUser(state.editUserId) : null;
+        var prevRole = editing ? editing.role : null;
+        var otherActiveAdmins = state.users.filter(function (u) {
+          return u.role === 'admin' && u.active && (!editing || u.id !== editing.id);
+        }).length;
+        if (editing && editing.role === 'admin' && editing.active && (role !== 'admin' || !active) && otherActiveAdmins === 0) {
+          if (err) { err.textContent = 'Keep at least one active admin.'; err.hidden = false; }
+          return;
+        }
+        if (editing) {
+          editing.name = name;
+          editing.role = role;
+          editing.active = active;
+          toast('User updated');
+        } else {
+          state.users.push({ id: 'u' + Date.now(), name: name, role: role, active: active });
+          toast('User added');
+        }
+        var self = editing && editing.id === state.userId;
+        state.editUserId = null;
+        persist();
+        renderAll();
+        hideSheet();
+        if (self) {
+          if (!editing.active) { signOut(); toast('You are now signed out'); }
+          else if (editing.role !== prevRole) { signOut(); toast('Role changed — sign in again'); }
+          else { enterAs(editing); }
+        }
+      }
+      function deleteUser(id) {
+        var u = findUser(id);
+        if (!u) return;
+        if (u.id === state.userId) { toast('You cannot remove yourself'); return; }
+        if (u.role === 'admin' && u.active) {
+          var other = state.users.filter(function (x) { return x.role === 'admin' && x.active && x.id !== u.id; }).length;
+          if (other === 0) { toast('Keep at least one active admin'); return; }
+        }
+        state.users = state.users.filter(function (x) { return x.id !== u.id; });
+        state.editUserId = null;
+        persist();
+        renderAll();
+        hideSheet();
+        toast('Removed ' + u.name);
+      }
+      function toggleUser(id) {
+        var u = findUser(id);
+        if (!u) return;
+        if (u.active && u.role === 'admin') {
+          var other = state.users.filter(function (x) { return x.role === 'admin' && x.active && x.id !== u.id; }).length;
+          if (other === 0) { toast('Keep at least one active admin'); return; }
+        }
+        u.active = !u.active;
+        persist();
+        renderAll();
+        toast(u.name + (u.active ? ' can sign in' : ' paused'));
+      }
+
       /* ===== Account ===== */
       function donutSVG(card, cash) {
         var total = card + cash;
@@ -1837,11 +2143,14 @@
         renderOrders();
         renderAdminOverview();
         renderAdminProducts();
+        renderStaff();
         renderAccountSummary();
         renderTransactions();
         renderReports();
         renderMiniCart();
         renderScanCart();
+        renderHeld();
+        renderRoleList();
       }
 
       /* ===== Product sheet ===== */
@@ -1960,7 +2269,7 @@
         var count = cartCount();
         var total = cartTotal();
         var method = state.payMethod;
-        var sale = { id: nextSaleId(), time: nowTime(), total: total, method: method, items: count, cashier: ROLES[state.role] ? ROLES[state.role].name : 'Staff' };
+        var sale = { id: nextSaleId(), time: nowTime(), total: total, method: method, items: count, cashier: activeUser() ? activeUser().name : 'Staff' };
         state.sales.unshift(sale);
         entries.forEach(function (e) {
           e.product.stock = Math.max(0, e.product.stock - e.qty);
@@ -2021,7 +2330,7 @@
           if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
         }, 120);
       }
-      function closeScan() { closeLayer($('#scan')); }
+      function closeScan() { stopCamera(); closeLayer($('#scan')); }
       function scanError(msg) {
         var el = $('#scanError');
         if (!el) return;
@@ -2063,6 +2372,107 @@
         else scanError('No more stock for ' + p.name + '.');
       }
 
+      /* ===== Camera scanning ===== */
+      var camScanner = null;
+      var camActive = false;
+      var camLastHit = '';
+      var camLastAt = 0;
+      function setCamStatus(msg) { var el = $('#camStatus'); if (el) el.textContent = msg; }
+      function setCamBtn(on) { var b = $('#camToggle'); if (b) b.textContent = on ? 'Stop camera' : 'Start camera'; }
+      function scannerCtor() {
+        var lib = window.__Html5QrcodeLibrary__ || window;
+        return lib.Html5Qrcode || window.Html5Qrcode || null;
+      }
+      function loadScannerLib(cb) {
+        if (scannerCtor()) { cb(true); return; }
+        var done = false;
+        function finish() { if (done) return; done = true; cb(!!scannerCtor()); }
+        var local = document.createElement('script');
+        local.src = 'html5-qrcode.min.js';
+        local.onload = finish;
+        local.onerror = function () {
+          var cdn = document.createElement('script');
+          cdn.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+          cdn.onload = finish;
+          cdn.onerror = finish;
+          document.head.appendChild(cdn);
+        };
+        document.head.appendChild(local);
+      }
+      function stopCamera() {
+        var s = camScanner;
+        camScanner = null;
+        camActive = false;
+        if (s) {
+          try {
+            s.stop().then(function () { try { s.clear(); } catch (e) {} })
+              .catch(function () { try { s.clear(); } catch (e) {} });
+          } catch (e) { try { s.clear(); } catch (e2) {} }
+        }
+        var reader = $('#scanReader');
+        if (reader) { reader.hidden = true; reader.innerHTML = ''; }
+        var art = $('#scanBarcodeArt');
+        if (art) art.style.display = '';
+        setCamBtn(false);
+        setCamStatus('Point the camera at a barcode');
+      }
+      function cameraHit(text) {
+        var code = String(text || '').trim();
+        if (!code) return;
+        var now = Date.now();
+        if (code === camLastHit && now - camLastAt < 1500) return;
+        camLastHit = code;
+        camLastAt = now;
+        stopCamera();
+        submitBarcode(code);
+      }
+      function startCamera() {
+        if (camActive) return;
+        var reader = $('#scanReader');
+        if (!reader) return;
+        camActive = true;
+        setCamBtn(true);
+        setCamStatus('Starting camera…');
+        loadScannerLib(function (ok) {
+          if (!camActive) return;
+          var Ctor = scannerCtor();
+          if (!ok || !Ctor) {
+            camActive = false;
+            setCamBtn(false);
+            setCamStatus('Camera reader unavailable');
+            toast('Scanner could not load — type the barcode instead');
+            return;
+          }
+          var art = $('#scanBarcodeArt');
+          if (art) art.style.display = 'none';
+          reader.hidden = false;
+          reader.innerHTML = '';
+          camActive = true;
+          try {
+            camScanner = new Ctor('scanReader', { verbose: false });
+            camScanner.start(
+              { facingMode: 'environment' },
+              { fps: 10, aspectRatio: 1.6 },
+              function (decodedText) { cameraHit(decodedText); },
+              function () {}
+            ).then(function () {
+              if (camActive) setCamStatus('Point the camera at a barcode');
+            }).catch(function () {
+              camActive = false;
+              setCamBtn(false);
+              setCamStatus('Camera blocked or unavailable');
+              try { camScanner && camScanner.clear(); } catch (e) {}
+              camScanner = null;
+              toast('Camera unavailable — check permission, or type the code');
+            });
+          } catch (e) {
+            camActive = false;
+            setCamBtn(false);
+            toast('Camera unavailable');
+          }
+        });
+      }
+
       /* ===== Reports ===== */
       function exportCSV() {
         var rows = [['Sale ID', 'Time', 'Items', 'Method', 'Cashier', 'Total']];
@@ -2090,26 +2500,16 @@
 
       /* ===== Event wiring ===== */
       $('#rolegate').addEventListener('click', function (e) {
-        var card = e.target.closest('[data-role-pick]');
-        if (card) setRole(card.dataset.rolePick);
+        var card = e.target.closest('[data-user-pick]');
+        if (card) {
+          var u = findUser(card.dataset.userPick);
+          if (u && u.active) enterAs(u);
+        }
       });
 
       $('#roleBtn').addEventListener('click', function () {
         if (!state.role) return;
-        var meta = ROLES[state.role];
-        var list = Object.keys(ROLES).map(function (key) {
-          var r = ROLES[key];
-          return '<button class="rolepick-btn" type="button" data-action="pick-role" data-role="' + key + '" aria-pressed="' + (key === state.role ? 'true' : 'false') + '">' +
-            icon(key === 'cashier' ? 'cart' : (key === 'admin' ? 'gauge' : 'chart')) +
-            '<span class="rolepick-name">' + r.label + ' · ' + r.name.split(' ')[0] + '</span>' +
-          '</button>';
-        }).join('');
-        showSheet(
-          '<h2 class="sheet-title" id="sheetTitle">Switch role</h2>' +
-          '<p class="sheet-sub">Signed in as ' + meta.name + '.</p>' +
-          list +
-          '<button class="btn-block" type="button" data-action="sign-out" style="margin-top:8px">Sign out</button>'
-        );
+        openAccountSheet();
       });
 
       $('#tabbar').addEventListener('click', function (e) {
@@ -2252,6 +2652,12 @@
             break;
           }
           case 'invite': toast('Invite sent (demo)'); break;
+          case 'hold-order': holdOrder(); break;
+          case 'resume-held': resumeHeld(id); break;
+          case 'delete-held': discardHeld(id); break;
+          case 'open-add-user': openUserSheet(null); break;
+          case 'edit-user': openUserSheet(id); break;
+          case 'toggle-user': toggleUser(id); break;
         }
       });
 
@@ -2266,12 +2672,15 @@
         else if (action === 'sign-out') { signOut(); }
         else if (action === 'save-product') { saveProduct(); }
         else if (action === 'confirm-payment') { confirmPayment(); }
+        else if (action === 'save-user') { saveUser(); }
+        else if (action === 'delete-user') { if (state.editUserId) deleteUser(state.editUserId); }
       });
 
       $('#sheet').addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
         if (e.target && e.target.matches && e.target.matches('input, select')) {
           if ($('#pfName')) { e.preventDefault(); saveProduct(); }
+          else if ($('#ufName')) { e.preventDefault(); saveUser(); }
         }
       });
 
@@ -2285,6 +2694,7 @@
         else if (action === 'simulate-scan') simulateScan();
         else if (action === 'scan-checkout') { closeScan(); setView('cart'); }
         else if (action === 'scan-add-product') openScanProductSheet();
+        else if (action === 'scan-camera') { if (camActive) stopCamera(); else startCamera(); }
         else if (action === 'scan-code') { var si = $('#scanInput'); submitBarcode(si ? si.value : ''); }
       });
       $('#scan').addEventListener('keydown', function (e) {
@@ -2307,10 +2717,18 @@
       });
 
       /* ===== Init ===== */
+      renderRoleList();
       renderAll();
       initVoice();
       $$('#catRail [data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === state.filter)); });
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
